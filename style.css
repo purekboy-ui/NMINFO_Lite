@@ -147,6 +147,14 @@ body {
     /* Very subtle separation */
 }
 
+.md-scrim {
+    display: none;
+}
+
+.hidden-desktop {
+    display: none;
+}
+
 .md-sidebar-header {
     height: var(--top-bar-height);
     display: flex;
@@ -939,6 +947,46 @@ video {
     .md-table th,
     .md-table td {
         padding: 8px 12px;
+    }
+
+    /* Mobile Hamburger Sidebar Logic */
+    .hidden-desktop {
+        display: flex;
+    }
+
+    .md-sidebar {
+        position: fixed;
+        left: -100%;
+        /* Hidden off-screen */
+        top: 0;
+        height: 100vh;
+        width: 80%;
+        max-width: 300px;
+        z-index: 1001;
+        /* Above scrim */
+        transition: left 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        box-shadow: var(--md-shadow-3);
+        border-right: none;
+        max-height: 100vh;
+    }
+
+    .md-sidebar.open {
+        left: 0;
+    }
+
+    .md-scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .md-scrim.visible {
+        display: block;
+        opacity: 1;
     }
 }
 

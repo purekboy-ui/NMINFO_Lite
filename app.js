@@ -274,6 +274,28 @@ window.renderView = renderView;
 const navBtns = document.querySelectorAll('.md-nav-btn');
 const externalLinks = document.querySelectorAll('.md-external-link');
 
+// Mobile Menu Elements
+const menuBtn = document.getElementById('menu-toggle-btn');
+const sidebar = document.getElementById('main-sidebar');
+const mobileScrim = document.getElementById('mobile-scrim');
+
+// Helper to close mobile menu
+function closeMobileMenu() {
+    if (sidebar && sidebar.classList.contains('open')) {
+        sidebar.classList.remove('open');
+        mobileScrim.classList.remove('visible');
+    }
+}
+
+if (menuBtn && sidebar && mobileScrim) {
+    menuBtn.addEventListener('click', () => {
+        sidebar.classList.add('open');
+        mobileScrim.classList.add('visible');
+    });
+
+    mobileScrim.addEventListener('click', closeMobileMenu);
+}
+
 navBtns.forEach(btn => {
     btn.addEventListener('click', (e) => {
         navBtns.forEach(b => b.classList.remove('active'));
@@ -282,6 +304,9 @@ navBtns.forEach(btn => {
 
         const cat = e.currentTarget.getAttribute('data-category');
         if (cat) renderView(cat);
+
+        // Auto-close on mobile
+        closeMobileMenu();
     });
 });
 
@@ -299,6 +324,9 @@ externalLinks.forEach(link => {
         const container = document.getElementById('content-display');
         container.classList.add('iframe-mode');
         container.innerHTML = `<iframe src="${url}" class="external-iframe"></iframe>`;
+
+        // Auto-close on mobile
+        closeMobileMenu();
     });
 });
 

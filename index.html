@@ -16,8 +16,10 @@
 
 <body>
     <div class="app-container">
+        <!-- Scrim for mobile sidebar -->
+        <div class="md-scrim" id="mobile-scrim"></div>
         <!-- Sidebar Navigation -->
-        <aside class="md-sidebar">
+        <aside class="md-sidebar" id="main-sidebar">
             <div class="md-sidebar-header">
                 <span class="material-icons headline-icon">medical_services</span>
                 <h1 class="md-headline">核醫排檢筆記</h1>
@@ -101,7 +103,8 @@
                 </div>
                 <div class="md-nav-group">
                     <div class="md-nav-title" onclick="this.parentElement.classList.toggle('collapsed')">
-                        <span>學習與工具</span><span class="material-icons toggle-icon">expand_more</span></div>
+                        <span>學習與工具</span><span class="material-icons toggle-icon">expand_more</span>
+                    </div>
                     <button class="md-nav-btn" data-category="NMBasics"><span class="material-icons">menu_book</span>
                         核醫是什麼？</button>
                     <button class="md-nav-btn" data-category="PatientQA"><span
@@ -118,7 +121,8 @@
 
                 <div class="md-nav-group">
                     <div class="md-nav-title" onclick="this.parentElement.classList.toggle('collapsed')">
-                        <span>外部連結</span><span class="material-icons toggle-icon">expand_more</span></div>
+                        <span>外部連結</span><span class="material-icons toggle-icon">expand_more</span>
+                    </div>
                     <a href="https://nminfo-nmedu.web.app/" class="md-external-link"><span
                             class="material-icons">launch</span> 核醫衛教網站</a>
                     <a href="https://gen-lang-client-0435635260.web.app/" class="md-external-link"><span
@@ -136,7 +140,12 @@
         <main class="md-main">
             <header class="md-top-app-bar">
                 <div class="md-app-bar-content">
-                    <span class="md-app-bar-title" id="top-title">歡迎使用</span>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <button class="md-icon-btn hidden-desktop" id="menu-toggle-btn" title="開啟選單">
+                            <span class="material-icons">menu</span>
+                        </button>
+                        <span class="md-app-bar-title" id="top-title">歡迎使用</span>
+                    </div>
                     <div style="display: flex; align-items: center; gap: 16px;">
                         <button class="md-icon-btn" id="theme-toggle-btn" title="切換深白模式">
                             <span class="material-icons">light_mode</span>
