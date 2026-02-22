@@ -1,173 +1,158 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>義大核醫排檢筆記</title>
-    <link rel="stylesheet" href="style.css?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Nunito:wght@400;600;700;800&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
         rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 
 <body>
-    <!-- Mobile Menu Toggle -->
-    <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="開啟選單">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-    </button>
-    <div class="sidebar-overlay" id="sidebar-overlay"></div>
-
     <div class="app-container">
         <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h2>
-                    <img src="./assets/oil.png" alt="icon" style="height: 50px; width: auto; margin-right: 5px;">
-                    核醫筆記
-                </h2>
-                <div class="app-credits">
-                    Handcrafted 2026 by Huang Chun-Yin
-                </div>
-                <div class="search-box">
-                    <input type="text" id="exam-search" placeholder="搜尋檢查 (如: Brain, 胃)...">
-                </div>
-                <!-- Collapsible Toolbox -->
-                <div class="sidebar-dropdown">
-                    <button class="dropdown-toggle" data-dropdown="toolbox">
-                        <span class="dropdown-icon">🧰</span>
-                        <span class="dropdown-label">無聊做的東西</span>
-                        <span class="dropdown-count">6</span>
-                        <span class="dropdown-arrow">▼</span>
-                    </button>
-                    <div class="dropdown-content" id="dropdown-toolbox">
-                        <a href="https://nminfo-nmedu.web.app/" target="_blank" class="external-link-btn">
-                            核醫衛教網站
-                        </a>
-                        <a href="https://gen-lang-client-0435635260.web.app/" target="_blank" class="external-link-btn">
-                            AI 文字辨識
-                        </a>
-                        <div id="guide-btn" class="operation-guide-link">
-                            操作說明
-                        </div>
-                        <a href="https://i131-ward-scheduler.web.app/" target="_blank" class="external-link-btn">
-                            I-131 病房排程 DEMO
-                        </a>
-                        <a href="https://nminfo-examp.web.app/" target="_blank" class="external-link-btn">
-                            核醫排檢 DEMO
-                        </a>
-                        <a href="https://nminfo-petarr.web.app/" target="_blank" class="external-link-btn">
-                            PET 智慧排程助手
-                        </a>
-                    </div>
-                </div>
+        <aside class="md-sidebar">
+            <div class="md-sidebar-header">
+                <span class="material-icons headline-icon">medical_services</span>
+                <h1 class="md-headline">核醫排檢筆記</h1>
             </div>
 
-            <nav class="sidebar-nav-scroll">
-                <!-- 📚 核醫小學堂 -->
-                <div class="sidebar-dropdown">
-                    <button class="dropdown-toggle" data-dropdown="learning">
-                        <span class="dropdown-icon">📚</span>
-                        <span class="dropdown-label">核醫小學堂</span>
-                        <span class="dropdown-count">8</span>
-                        <span class="dropdown-arrow">▼</span>
-                    </button>
-                    <div class="dropdown-content" id="dropdown-learning">
-                        <button class="nav-btn active" data-category="NMBasics">核醫是什麼？</button>
-                        <button class="nav-btn" data-category="PatientQA">常見 Q&A 話術</button>
-                        <button class="nav-btn" data-category="Radiopharmacy">核醫藥物</button>
-                        <button class="nav-btn" data-category="RadiationSafety">輻射防護</button>
-                        <button class="nav-btn" data-category="DosageTable">藥物劑量表</button>
-                        <button class="nav-btn" data-category="DosageCalc">劑量計算器</button>
-                        <button class="nav-btn" data-category="Calendar">行事曆</button>
-                        <button class="nav-btn" data-category="EmergencyCart">急救車管理</button>
-                    </div>
+            <nav class="md-nav" id="sidebar-nav">
+                <div class="md-nav-group">
+                    <div class="md-nav-title" onclick="this.parentElement.classList.toggle('collapsed')"><span>正子 /
+                            治療</span><span class="material-icons toggle-icon">expand_more</span></div>
+                    <button class="md-nav-btn" data-category="PET"><span
+                            class="material-icons">radio_button_checked</span> FDG 正子斷層</button>
+                    <button class="md-nav-btn" data-category="POSLUMA"><span
+                            class="material-icons">radio_button_checked</span> 攝護腺 PSMA</button>
+                    <button class="md-nav-btn" data-category="I131"><span class="material-icons">healing</span> I-131
+                        治療</button>
+                    <button class="md-nav-btn" data-category="I131WBS"><span class="material-icons">scanner</span> I-131
+                        掃描</button>
+                    <button class="md-nav-btn" data-category="Ra223"><span class="material-icons">healing</span> Ra-223
+                        治療</button>
                 </div>
 
-                <!-- 🏥 服務項目(檢查與治療) -->
-                <div class="sidebar-dropdown">
-                    <button class="dropdown-toggle" data-dropdown="services">
-                        <span class="dropdown-icon">🏥</span>
-                        <span class="dropdown-label">服務項目(檢查與治療)</span>
-                        <span class="dropdown-count">28</span>
-                        <span class="dropdown-arrow">▼</span>
-                    </button>
-                    <div class="dropdown-content" id="dropdown-services">
-                        <div class="dropdown-sub-label">正子中心</div>
-                        <button class="nav-btn" data-category="PET">FDG 正子斷層</button>
-                        <button class="nav-btn" data-category="POSLUMA">攝護腺 PSMA PET</button>
+                <div class="md-nav-group">
+                    <div class="md-nav-title" onclick="this.parentElement.classList.toggle('collapsed')"><span>心臟 /
+                            內分泌</span><span class="material-icons toggle-icon">expand_more</span></div>
+                    <button class="md-nav-btn" data-category="MPI_Tl201"><span class="material-icons">favorite</span>
+                        心肌灌流 Tl-201</button>
+                    <button class="md-nav-btn" data-category="MPI_Tc99m"><span class="material-icons">favorite</span>
+                        心肌灌流 Tc-99m</button>
+                    <button class="md-nav-btn" data-category="MUGA"><span class="material-icons">monitor_heart</span>
+                        心室功能 (MUGA)</button>
+                    <button class="md-nav-btn" data-category="Thyroid"><span
+                            class="material-icons">airline_seat_recline_normal</span> 甲狀腺</button>
+                    <button class="md-nav-btn" data-category="Parathyroid"><span
+                            class="material-icons">airline_seat_recline_normal</span> 副甲狀腺</button>
+                    <button class="md-nav-btn" data-category="MIBG"><span class="material-icons">accessibility</span>
+                        腎上腺髓質 (MIBG)</button>
+                    <button class="md-nav-btn" data-category="NP59"><span class="material-icons">accessibility</span>
+                        腎上腺皮質 (NP-59)</button>
+                </div>
+                <div class="md-nav-group">
+                    <div class="md-nav-title" onclick="this.parentElement.classList.toggle('collapsed')"><span>骨骼 / 腎臟 /
+                            腸胃</span><span class="material-icons toggle-icon">expand_more</span></div>
+                    <button class="md-nav-btn" data-category="Bone"><span
+                            class="material-icons">accessibility_new</span> 全身骨骼</button>
+                    <button class="md-nav-btn" data-category="Gastric"><span class="material-icons">restaurant</span>
+                        胃排空 (固體)</button>
+                    <button class="md-nav-btn" data-category="GIBleed"><span class="material-icons">water_drop</span>
+                        腸胃道出血</button>
+                    <button class="md-nav-btn" data-category="Liver"><span class="material-icons">local_pharmacy</span>
+                        肝脾臟掃描</button>
+                    <button class="md-nav-btn" data-category="Biliary"><span class="material-icons">opacity</span>
+                        膽道掃描</button>
+                    <button class="md-nav-btn" data-category="DMSA"><span class="material-icons">water</span> 腎皮質
+                        (DMSA)</button>
+                    <button class="md-nav-btn" data-category="DTPA"><span class="material-icons">water</span> 腎利尿
+                        (DTPA)</button>
+                    <button class="md-nav-btn" data-category="MAG3"><span class="material-icons">water</span> 腎功能
+                        (MAG3)</button>
+                </div>
+                <div class="md-nav-group">
+                    <div class="md-nav-title" onclick="this.parentElement.classList.toggle('collapsed')"><span>其他 /
+                            特殊</span><span class="material-icons toggle-icon">expand_more</span></div>
+                    <button class="md-nav-btn" data-category="Salivary"><span class="material-icons">face</span>
+                        唾液腺掃描</button>
+                    <button class="md-nav-btn" data-category="Venography"><span class="material-icons">timeline</span>
+                        靜脈攝影</button>
+                    <button class="md-nav-btn" data-category="Lymphedema"><span class="material-icons">waves</span>
+                        淋巴水腫</button>
+                    <button class="md-nav-btn" data-category="SLN"><span class="material-icons">my_location</span>
+                        前哨淋巴</button>
+                    <button class="md-nav-btn" data-category="Scrotal"><span class="material-icons">male</span>
+                        陰囊掃描</button>
+                    <button class="md-nav-btn" data-category="Ga67"><span class="material-icons">whatshot</span> 鎵-67
+                        發炎</button>
+                    <button class="md-nav-btn" data-category="TRODAT"><span class="material-icons">psychology</span>
+                        多巴胺掃描 (TRODAT)</button>
+                    <button class="md-nav-btn" data-category="Brain"><span class="material-icons">psychology</span>
+                        腦部灌流</button>
+                    <button class="md-nav-btn" data-category="Lung"><span class="material-icons">air</span>
+                        肺部灌流</button>
+                </div>
+                <div class="md-nav-group">
+                    <div class="md-nav-title" onclick="this.parentElement.classList.toggle('collapsed')">
+                        <span>學習與工具</span><span class="material-icons toggle-icon">expand_more</span></div>
+                    <button class="md-nav-btn" data-category="NMBasics"><span class="material-icons">menu_book</span>
+                        核醫是什麼？</button>
+                    <button class="md-nav-btn" data-category="PatientQA"><span
+                            class="material-icons">question_answer</span> 常見 Q&A 話術</button>
+                    <button class="md-nav-btn" data-category="Radiopharmacy"><span class="material-icons">science</span>
+                        核醫藥物</button>
+                    <button class="md-nav-btn" data-category="RadiationSafety"><span
+                            class="material-icons">security</span> 輻射防護</button>
+                    <button class="md-nav-btn" data-category="DosageTable"><span
+                            class="material-icons">table_chart</span> 藥物劑量表</button>
+                    <button class="md-nav-btn" data-category="DosageCalc"><span class="material-icons">calculate</span>
+                        劑量計算器</button>
+                </div>
 
-                        <div class="dropdown-sub-label">內分泌 / 治療</div>
-                        <button class="nav-btn" data-category="Thyroid">甲狀腺 (Thyroid)</button>
-                        <button class="nav-btn" data-category="Parathyroid">副甲狀腺 (Para)</button>
-                        <button class="nav-btn" data-category="I131">I-131 治療</button>
-                        <button class="nav-btn" data-category="I131WBS">I-131 掃描 (WBS)</button>
-                        <button class="nav-btn" data-category="Ra223">Ra-223 治療</button>
-                        <button class="nav-btn" data-category="MIBG">腎上腺髓質 (MIBG)</button>
-                        <button class="nav-btn" data-category="NP59">腎上腺皮質 (NP-59)</button>
-
-                        <div class="dropdown-sub-label">心臟 / 循環 / 淋巴</div>
-                        <button class="nav-btn" data-category="MPI_Tl201">心肌灌流 - Tl-201</button>
-                        <button class="nav-btn" data-category="MPI_Tc99m">心肌灌流 - Tc-99m</button>
-                        <button class="nav-btn" data-category="MUGA">心室功能 (MUGA)</button>
-                        <button class="nav-btn" data-category="Venography">靜脈攝影 (Venography)</button>
-                        <button class="nav-btn" data-category="Lymphedema">淋巴水腫 (Lymph)</button>
-                        <button class="nav-btn" data-category="SLN">前哨淋巴 (SLN)</button>
-
-                        <div class="dropdown-sub-label">消化系統</div>
-                        <button class="nav-btn" data-category="Gastric">胃排空 (Gastric)</button>
-                        <button class="nav-btn" data-category="GIBleed">腸胃道出血</button>
-                        <button class="nav-btn" data-category="Liver">肝脾臟掃描</button>
-                        <button class="nav-btn" data-category="Biliary">膽道掃描 (IVRC)</button>
-                        <button class="nav-btn" data-category="Salivary">唾液腺掃描</button>
-
-                        <div class="dropdown-sub-label">骨骼 / 腎臟 / 生殖</div>
-                        <button class="nav-btn" data-category="Bone">全身骨骼 (Bone)</button>
-                        <button class="nav-btn" data-category="DMSA">腎皮質 (DMSA)</button>
-                        <button class="nav-btn" data-category="DTPA">腎利尿 (DTPA)</button>
-                        <button class="nav-btn" data-category="MAG3">腎功能 (MAG3)</button>
-                        <button class="nav-btn" data-category="Scrotal">陰囊掃描 (Scrotal)</button>
-
-                        <div class="dropdown-sub-label">其他</div>
-                        <button class="nav-btn" data-category="Ga67">鎵-67 發炎 (Ga67)</button>
-                        <button class="nav-btn" data-category="TRODAT">多巴胺掃描 (TRODAT)</button>
-                        <button class="nav-btn" data-category="Brain">腦部灌流 (Brain)</button>
-                        <button class="nav-btn" data-category="Lung">肺部灌流 (Lung)</button>
-                    </div>
+                <div class="md-nav-group">
+                    <div class="md-nav-title" onclick="this.parentElement.classList.toggle('collapsed')">
+                        <span>外部連結</span><span class="material-icons toggle-icon">expand_more</span></div>
+                    <a href="https://nminfo-nmedu.web.app/" class="md-external-link"><span
+                            class="material-icons">launch</span> 核醫衛教網站</a>
+                    <a href="https://gen-lang-client-0435635260.web.app/" class="md-external-link"><span
+                            class="material-icons">launch</span> AI 文字辨識</a>
+                    <a href="https://nminfo-petarr.web.app/" class="md-external-link"><span
+                            class="material-icons">launch</span> PET 智慧排程助手</a>
+                    <a href="https://i131-ward-scheduler.web.app/" class="md-external-link"><span
+                            class="material-icons">launch</span> I-131 病房排程 (Demo)</a>
+                    <a href="https://nminfo-examp.web.app/" class="md-external-link"><span
+                            class="material-icons">launch</span> 檢查排程查詢 (Demo)</a>
                 </div>
             </nav>
         </aside>
-
-        <!-- Main Content Panel -->
-        <main class="main-panel">
-            <header class="content-header">
-                <!-- Smart Greeting -->
-                <div id="smart-greeting" class="smart-greeting">
-                    ☀️ 早安，開始專業的一天吧！
+        <!-- Main Content Area -->
+        <main class="md-main">
+            <header class="md-top-app-bar">
+                <div class="md-app-bar-content">
+                    <span class="md-app-bar-title" id="top-title">歡迎使用</span>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <button class="md-icon-btn" id="theme-toggle-btn" title="切換深白模式">
+                            <span class="material-icons">light_mode</span>
+                        </button>
+                        <div class="md-clock" id="clock-display"></div>
+                    </div>
                 </div>
-
-                <div class="date-time-display">
-                    <span id="clock-display">Waiting...</span>
-                </div>
-
-
-
-
             </header>
-
-            <div id="content-display" class="content-area">
-                <!-- Content injected via JS -->
+            <div class="md-content-container" id="content-display">
+                <!-- Data injected via JS -->
             </div>
         </main>
     </div>
-
-
-
-    <script src="script.js"></script>
+    <!-- Scripts -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
 </body>
 
 </html>

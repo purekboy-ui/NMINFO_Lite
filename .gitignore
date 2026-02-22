@@ -6,3 +6,17 @@ firebase.json
 .firebaserc
 .firebase/
 dosage.md
+
+# AI / IDE Rules
+.clinerules
+.clinerules.bak
+.cursorrules
+.cursorrules.bak
+.windsurfrules
+.windsurfrules.bak
+user_rules.md
+error.log
+
+# Architecture & Docs (Excluded per user request)
+.agent/
+docs/

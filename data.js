@@ -1,3 +1,156 @@
+﻿const DOSAGE_DB = {
+    brain_perfusion: {
+        name: '腦血流灌注 (Tc-99m HMPAO/ECD)', drug: 'Tc-99m HMPAO / ECD',
+        adultFixed: 20, adultRange: [20, 30], pedPerKg: 0.3, pedMin: 5, pedClass: 'B',
+        source: ['SNMMI', 'EANM'], note: '腦死判定不可低於 5 mCi',
+        formula: '成人: 固定 20 mCi (範圍 20-30)\\n兒科: 0.3 mCi/kg (EANM Class B), Min 5 mCi'
+    },
+    trodat: {
+        name: '多巴胺受體 (Tc-99m Trodat-1)', drug: 'Tc-99m Trodat-1',
+        adultFixed: 22.5, adultRange: [20, 25], pedPerKg: 0.3, pedMin: null, pedClass: 'Off-label',
+        source: ['台灣'], note: '台灣特有，劑量高於 DaTscan',
+        formula: '成人: 20-25 mCi (固定)\\n兒科: 0.3 mCi/kg (Off-label, 無標準指引)'
+    },
+    datscan: {
+        name: '多巴胺受體 (I-123 FP-CIT/DaTscan)', drug: 'I-123 FP-CIT',
+        adultFixed: 4, adultRange: [3, 5], pedPerKg: null, pedMin: null, pedClass: 'C',
+        source: ['SNMMI', 'EANM'], note: '需甲狀腺阻斷 (Lugol)',
+        formula: '成人: 3-5 mCi\\n兒科: Class C (需求極少)'
+    },
+    cisternography: {
+        name: '腦脊髓液池 (In-111 DTPA)', drug: 'In-111 DTPA',
+        adultFixed: 0.5, adultRange: [0.5, 0.5], pedPerKg: null, pedMin: null, pedClass: 'C',
+        source: ['SNMMI'], note: '絕對上限 0.5 mCi (鞘內注射)',
+        formula: '成人: 0.5 mCi (鞘內注射絕對上限)\\n兒科: Class C (罕用)'
+    },
+    mpi_rest: {
+        name: '心肌灌注 1-Day Rest (Tc-99m MIBI/Tetro)', drug: 'Tc-99m MIBI / Tetrofosmin',
+        adultFixed: 10, adultRange: [8, 12], pedPerKg: 0.2, pedMin: 2, pedClass: 'B',
+        source: ['SNMMI', 'ASNC'], note: '1-Day 方案低劑量相',
+        formula: '成人: 8-12 mCi\\n兒科: 0.2 mCi/kg, Min 2 mCi (EANM Class B)'
+    },
+    mpi_stress: {
+        name: '心肌灌注 1-Day Stress (Tc-99m MIBI/Tetro)', drug: 'Tc-99m MIBI / Tetrofosmin',
+        adultFixed: 30, adultRange: [24, 36], pedPerKg: 0.2, pedMin: 2, pedClass: 'B',
+        source: ['SNMMI', 'ASNC'], note: '1-Day 方案高劑量相 (Stress >= 3x Rest)',
+        formula: '成人: 24-36 mCi\\n兒科: 0.2 mCi/kg, Min 2 mCi (EANM Class B)'
+    },
+    mpi_2day: {
+        name: '心肌灌注 2-Day (Tc-99m MIBI/Tetro)', drug: 'Tc-99m MIBI / Tetrofosmin',
+        adultFixed: 25, adultRange: [20, 30], pedPerKg: 0.2, pedMin: 2, pedClass: 'B',
+        source: ['ASNC'], note: '2-Day 方案分開兩天注射',
+        formula: '成人: 20-30 mCi (每次)\\n兒科: 0.2 mCi/kg, Min 2 mCi'
+    },
+    cardiac_pyp: {
+        name: '類澱粉沉積症 (Tc-99m PYP)', drug: 'Tc-99m PYP',
+        adultFixed: 20, adultRange: [15, 25], pedPerKg: null, pedMin: null, pedClass: 'N/A',
+        source: ['SNMMI'], note: '1hr & 3hr SPECT/CT 必要',
+        formula: '成人: 15-25 mCi\\n兒科: 不適用'
+    },
+    muga: {
+        name: 'MUGA / 心室功能 (Tc-99m RBC)', drug: 'Tc-99m RBC',
+        adultFixed: 20, adultRange: [20, 25], pedPerKg: 0.25, pedMin: 3, pedClass: 'B',
+        source: ['SNMMI', 'EANM'], note: '標記率需 >95%',
+        formula: '成人: 20-25 mCi\\n兒科: 0.25 mCi/kg, Min 3 mCi (EANM Class B)'
+    },
+    thyroid_tc: {
+        name: '甲狀腺掃描 (Tc-99m)', drug: 'Tc-99m Pertechnetate',
+        adultFixed: 5, adultRange: [2, 10], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'B',
+        source: ['SNMMI', 'EANM'], note: '',
+        formula: '成人: 2-10 mCi (建議 5 mCi)\\n兒科: 0.05 mCi/kg, Min 0.5 mCi (EANM Class B)'
+    },
+    thyroid_i123: {
+        name: '甲狀腺掃描 (I-123)', drug: 'I-123 NaI',
+        adultFixed: 0.3, adultRange: [0.2, 0.4], pedPerKg: 0.01, pedMin: 0.03, pedClass: 'C',
+        source: ['EANM'], note: '最佳影像但昂貴',
+        formula: '成人: 0.2-0.4 mCi\\n兒科: 0.01 mCi/kg, Min 0.03 mCi (EANM Class C)'
+    },
+    parathyroid: {
+        name: '副甲狀腺 (Tc-99m MIBI)', drug: 'Tc-99m MIBI',
+        adultFixed: 22.5, adultRange: [20, 25], pedPerKg: 0.2, pedMin: 2, pedClass: 'B',
+        source: ['SNMMI', 'EANM'], note: '雙相法為主',
+        formula: '成人: 20-25 mCi\\n兒科: 0.2 mCi/kg, Min 2 mCi (EANM Class B)'
+    },
+    mibg_i123: {
+        name: 'MIBG 掃描 (I-123)', drug: 'I-123 MIBG',
+        adultFixed: 10, adultRange: [10, 10], pedPerKg: 0.14, pedMin: 1, pedClass: 'B',
+        source: ['SNMMI', 'EANM'], note: '慢速注射 >5 分鐘',
+        formula: '成人: 10 mCi\\n兒科: 0.14 mCi/kg, Min 1 mCi (EANM Class B)'
+    },
+    gastric: {
+        name: '胃排空 - 固體 (Tc-99m SC)', drug: 'Tc-99m Sulfur Colloid',
+        adultFixed: 0.75, adultRange: [0.5, 1], pedFixed: 0.25, pedClass: '固定',
+        source: ['SNMMI', 'EANM'], note: '標準 Tougas 餐',
+        formula: '成人: 0.5-1.0 mCi混入炒蛋\\n兒科: 固定 0.25 mCi'
+    },
+    salivary: {
+        name: '唾液腺掃描 (Tc-99m)', drug: 'Tc-99m Pertechnetate',
+        adultFixed: 10, adultRange: [10, 15], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'B',
+        source: ['SNMMI'], note: '檸檬汁刺激',
+        formula: '成人: 10-15 mCi (建議 10 mCi)\\n兒科: 0.05 mCi/kg, Min 0.5 mCi'
+    },
+    liver_spleen: {
+        name: '肝脾 / Phytate (Tc-99m SC/Phytate)', drug: 'Tc-99m SC / Phytate',
+        adultFixed: 5, adultRange: [3, 8], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'B',
+        source: ['SNMMI', '台灣'], note: 'Phytate 為台灣常用替代 SC',
+        formula: '成人: 3-8 mCi (建議 5 mCi)\\n兒科: 0.05 mCi/kg, Min 0.5 mCi'
+    },
+    meckel: {
+        name: '梅克爾憩室 (Tc-99m)', drug: 'Tc-99m Pertechnetate',
+        adultFixed: 10, adultRange: [10, 15], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'B',
+        source: ['SNMMI'], note: '預給 H2 Blocker',
+        formula: '成人: 10-15 mCi\\n兒科: 0.05 mCi/kg, Min 0.5 mCi'
+    },
+    liver_hemangioma: {
+        name: '肝血管瘤 (Tc-99m RBC)', drug: 'Tc-99m RBC',
+        adultFixed: 22.5, adultRange: [20, 25], pedPerKg: 0.25, pedMin: 3, pedClass: 'B',
+        source: ['SNMMI'], note: '需做 SPECT',
+        formula: '成人: 20-25 mCi\\n兒科: 0.25 mCi/kg, Min 3 mCi (EANM Class B)'
+    },
+    dmsa: {
+        name: '腎皮質 DMSA (Tc-99m)', drug: 'Tc-99m DMSA',
+        adultFixed: 5, adultRange: [2, 5], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'A',
+        source: ['SNMMI', 'EANM'], note: '輻射劑量較高，Class A',
+        formula: '成人: 2-5 mCi\\n兒科: 0.05 mCi/kg, Min 0.5 mCi (EANM Class A)'
+    },
+    mag3: {
+        name: '腎功能 MAG3 (Tc-99m)', drug: 'Tc-99m MAG3',
+        adultFixed: 5, adultRange: [5, 8], pedPerKg: 0.15, pedMin: 1, pedClass: 'A',
+        source: ['SNMMI', 'EANM'], note: '優於 DTPA',
+        formula: '成人: 5-8 mCi\\n兒科: 0.15 mCi/kg, Min 1 mCi (EANM Class A)'
+    },
+    dtpa_renal: {
+        name: '腎功能 DTPA (Tc-99m)', drug: 'Tc-99m DTPA',
+        adultFixed: 5, adultRange: [5, 10], pedPerKg: 0.2, pedMin: 1, pedClass: 'B',
+        source: ['SNMMI', 'EANM'], note: 'GFR 測量用',
+        formula: '成人: 5-10 mCi\\n兒科: 0.2 mCi/kg, Min 1 mCi (EANM Class B)'
+    },
+    cystography: {
+        name: '膀胱逆流-直接法 (Tc-99m SC/TcO4-)', drug: 'Tc-99m SC / Pertechnetate',
+        adultFixed: 1, adultRange: [0.5, 1], pedFixed: 1, pedClass: '固定',
+        source: ['SNMMI'], note: '與體重無關，導尿管注入',
+        formula: '成人: 固定約 1 mCi\\n兒科: 固定約 1 mCi'
+    },
+    lung_perf: {
+        name: '肺灌注 MAA (Tc-99m)', drug: 'Tc-99m MAA',
+        adultFixed: 4, adultRange: [1, 4], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'B',
+        source: ['SNMMI', 'EANM'], note: '嚴控粒子數 (兒科 1-5 萬)',
+        formula: '成人: 1-4 mCi\\n兒科: 0.05 mCi/kg, Min 0.5 mCi'
+    },
+    wbc_scan: {
+        name: '白血球掃描 (Tc-99m HMPAO WBC)', drug: 'Tc-99m HMPAO labeled WBC',
+        adultFixed: 20, adultRange: [15, 20], pedPerKg: 0.3, pedMin: 3, pedClass: 'B',
+        source: ['SNMMI'], note: '腸道發炎首選',
+        formula: '成人: 15-20 mCi\\n兒科: 0.3 mCi/kg, Min 3 mCi'
+    },
+    ga67: {
+        name: 'Ga-67 發炎掃描', drug: 'Ga-67 Citrate',
+        adultFixed: 5, adultRange: [3, 5], pedPerKg: 0.04, pedMin: 0.5, pedClass: 'B',
+        source: ['SNMMI'], note: '48/72hr 延遲造影',
+        formula: '成人: 3-5 mCi\\n兒科: 0.04 mCi/kg, Min 0.5 mCi'
+    }
+};
+
 // Data Store: 20+ Exams with Strict Clinical Logic
 const EXAM_DATA = {
     // --- 藥物劑量 ---
@@ -9,7 +162,7 @@ const EXAM_DATA = {
         },
         adminRules: [
             {
-                title: "📋 綜合劑量速查表 (Section 8)",
+                title: "<svg width='20' height='20' viewBox='0 0 100 100' style='vertical-align: middle; margin-right: 8px;'><rect x='20' y='20' width='60' height='70' rx='8' fill='var(--primary-color)' stroke='var(--text-main)' stroke-width='6'/><line x1='35' y1='40' x2='65' y2='40' stroke='var(--text-main)' stroke-width='6' stroke-linecap='round'/><line x1='35' y1='60' x2='55' y2='60' stroke='var(--text-main)' stroke-width='6' stroke-linecap='round'/><path d='M 40 20 V 10 H 60 V 20' fill='none' stroke='var(--text-main)' stroke-width='6' stroke-linecap='round'/></svg> 綜合劑量速查表 (Section 8)",
                 content: `
                 <div class="dosage-table-wrapper">
                     <div class="dosage-source-badges">
@@ -325,70 +478,7 @@ const EXAM_DATA = {
             indications: "輸入體重，自動計算成人/兒科藥物劑量 (mCi)。",
             principle: "<strong>計算邏輯：</strong>成人多採固定劑量或體重調整上限 (70 kg rule)；兒科採 EANM Class A/B/C 體表面積校正模型或 SNMMI 線性公式 (mCi/kg)，計算結果 clamp 在最低劑量與成人上限之間。"
         },
-        adminRules: [
-            {
-                title: "💊 劑量計算器",
-                content: `
-                <div class="dosage-calc-container">
-                    <div class="calc-row">
-                        <div class="calc-field">
-                            <label for="dosage-exam-select">選擇檢查項目</label>
-                            <select id="dosage-exam-select">
-                                <option value="">-- 請選擇 --</option>
-                                <optgroup label="神經系統">
-                                    <option value="brain_perfusion">腦血流灌注 (HMPAO/ECD)</option>
-                                    <option value="trodat">多巴胺受體 (Trodat-1)</option>
-                                    <option value="datscan">多巴胺受體 (DaTscan I-123)</option>
-                                    <option value="cisternography">腦脊髓液池 (In-111 DTPA)</option>
-                                </optgroup>
-                                <optgroup label="心臟系統">
-                                    <option value="mpi_rest">心肌灌注 1-Day Rest (MIBI)</option>
-                                    <option value="mpi_stress">心肌灌注 1-Day Stress (MIBI)</option>
-                                    <option value="mpi_2day">心肌灌注 2-Day (MIBI)</option>
-                                    <option value="cardiac_pyp">類澱粉沉積症 (PYP)</option>
-                                    <option value="muga">MUGA (Tc-99m RBC)</option>
-                                </optgroup>
-                                <optgroup label="內分泌">
-                                    <option value="thyroid_tc">甲狀腺掃描 (Tc-99m)</option>
-                                    <option value="thyroid_i123">甲狀腺掃描 (I-123)</option>
-                                    <option value="parathyroid">副甲狀腺 (MIBI)</option>
-                                    <option value="mibg_i123">MIBG 掃描 (I-123)</option>
-                                </optgroup>
-                                <optgroup label="胃腸系統">
-                                    <option value="gastric">胃排空 - 固體</option>
-                                    <option value="salivary">唾液腺掃描</option>
-                                    <option value="liver_spleen">肝脾 / Phytate</option>
-                                    <option value="meckel">梅克爾憩室</option>
-                                    <option value="liver_hemangioma">肝血管瘤 (RBC)</option>
-                                </optgroup>
-                                <optgroup label="泌尿系統">
-                                    <option value="dmsa">腎皮質 DMSA</option>
-                                    <option value="mag3">腎功能 MAG3</option>
-                                    <option value="dtpa_renal">腎功能 DTPA</option>
-                                    <option value="cystography">膀胱逆流 (直接)</option>
-                                </optgroup>
-                                <optgroup label="呼吸 / 感染">
-                                    <option value="lung_perf">肺灌注 (MAA)</option>
-                                    <option value="wbc_scan">白血球掃描 (HMPAO WBC)</option>
-                                    <option value="ga67">Ga-67 發炎掃描</option>
-                                </optgroup>
-                            </select>
-                        </div>
-                        <div class="calc-field">
-                            <label for="dosage-weight">體重 (kg)</label>
-                            <input type="number" id="dosage-weight" min="1" max="200" step="0.1" placeholder="如：70">
-                        </div>
-                        <div class="calc-field calc-btn-field">
-                            <button id="dosage-calc-btn" class="calc-action-btn">計算劑量</button>
-                        </div>
-                    </div>
-                    <div id="dosage-calc-result" class="dosage-result-box">
-                        <span style="color:var(--text-muted); font-weight:500;">請選擇檢查項目並輸入體重...</span>
-                    </div>
-                    <div id="dosage-formula-display" class="dosage-formula-box" style="display:none;"></div>
-                </div>`
-            }
-        ],
+        adminRules: [],
         patientEducation: []
     },
     // --- Admin & QC ---
@@ -397,7 +487,7 @@ const EXAM_DATA = {
         miniClass: { indications: "年度與國定假日。", principle: "員工專用版 | 行政與開診資訊。" },
         adminRules: [
             {
-                title: "📅 月曆視圖 (Calendar View)",
+                title: "<svg width='20' height='20' viewBox='0 0 100 100' style='vertical-align: middle; margin-right: 8px;'><rect x='15' y='25' width='70' height='65' rx='8' fill='var(--primary-light)' stroke='var(--text-main)' stroke-width='6'/><rect x='15' y='25' width='70' height='25' fill='var(--secondary-color)' stroke='var(--text-main)' stroke-width='6'/><rect x='30' y='10' width='10' height='15' rx='5' fill='var(--text-main)' stroke='var(--text-main)'/><rect x='60' y='10' width='10' height='15' rx='5' fill='var(--text-main)' stroke='var(--text-main)'/><circle cx='35' cy='65' r='5' fill='var(--text-main)'/><circle cx='50' cy='65' r='5' fill='var(--text-main)'/><circle cx='65' cy='65' r='5' fill='var(--text-main)'/></svg> 月曆視圖 (Calendar View)",
                 content: `
                 <div id="calendar-app-container">
                     <!-- Controls -->
@@ -414,19 +504,19 @@ const EXAM_DATA = {
                     <div id="cal-grid" class="cal-grid"></div>
 
                     <!-- Legend -->
-                     <div class="cal-legend">
-                        <div class="legend-item"><span class="dot status-closed"></span>停診</div>
-                        <div class="legend-item"><span class="dot status-half"></span>半日診</div>
-                        <div class="legend-item"><span class="status-badge" style="background:#74c0fc; color:#1e3799; padding:2px 6px; border-radius:4px;">正常</span> 正常開診</div>
+                     <div class="cal-legend" style="margin-top: 16px; display: flex; gap: 16px; font-size: 0.85rem; color: var(--md-text-secondary); align-items: center;">
+                        <div class="legend-item" style="display:flex; align-items:center; gap:4px;"><span class="dot status-closed" style="width:10px; height:10px; border-radius:50%; background:var(--md-error);"></span>停診</div>
+                        <div class="legend-item" style="display:flex; align-items:center; gap:4px;"><span class="dot status-half" style="width:10px; height:10px; border-radius:50%; background:var(--md-warning);"></span>半日診</div>
+                        <div class="legend-item" style="display:flex; align-items:center; gap:4px;"><span class="status-badge" style="background:var(--md-success-bg); color:var(--md-success); padding:2px 8px; border-radius:var(--radius-pill); font-weight:500;">正常</span> 正常開診</div>
                      </div>
                      
                      <!-- Stats Info -->
-                     <div class="cal-info-box">
-                        <ul>
+                     <div class="cal-info-box" style="margin-top: 16px; padding: 16px; background: var(--md-surface-variant); border-radius: var(--radius-sm);">
+                        <ul class="doc-list" style="margin-bottom: 0;">
                            <li><strong>年度總休假：</strong>120 天</li>
                            <li><strong>總開診日：</strong>278.5 天</li>
                         </ul>
-                        <p class="note">點擊日期可查看詳細資訊 (包含補假/彈性放假說明)。</p>
+                        <p class="note" style="margin-top: 8px; font-size: 0.85rem; color: var(--md-text-hint);">點擊日期可查看詳細資訊 (包含補假/彈性放假說明)。</p>
                      </div>
                 </div>
 
@@ -457,7 +547,7 @@ const EXAM_DATA = {
         },
         adminRules: [
             {
-                title: "🧪 生理代謝 vs 解剖結構",
+                title: "<svg width='20' height='20' viewBox='0 0 100 100' style='vertical-align: middle; margin-right: 8px;'><circle cx='50' cy='60' r='30' fill='var(--secondary-color)' stroke='var(--text-main)' stroke-width='6'/><path d='M 40 30 V 10 M 60 30 V 10 M 30 10 H 70' stroke='var(--text-main)' stroke-width='6' stroke-linecap='round'/></svg> 生理代謝 vs 解剖結構",
                 content: `
                 <div class="concept-card">
                     <p>核醫影像反映的是<strong>「活體生理功能的變化」</strong>，往往發生在解剖結構改變之前。</p>
@@ -468,10 +558,10 @@ const EXAM_DATA = {
                 </div>`
             },
             {
-                title: "📷 核醫設備家族",
+                title: "<svg width='20' height='20' viewBox='0 0 100 100' style='vertical-align: middle; margin-right: 8px;'><rect x='10' y='25' width='80' height='50' rx='8' fill='var(--md-primary-container)' stroke='var(--md-primary)' stroke-width='6'/><circle cx='50' cy='50' r='15' fill='var(--md-surface)' stroke='var(--md-primary)' stroke-width='6'/><circle cx='80' cy='15' r='5' fill='var(--md-success)' stroke='var(--md-primary)' stroke-width='4'/></svg> 核醫設備家族",
                 content: `
                 <div class="explain-box">
-                    <h4 style="color: var(--primary-dark); margin-bottom: 1rem;">🔹 Gamma Camera (平面造影)</h4>
+                    <h4 style="color: var(--md-primary-hover); margin-bottom: 1rem;">🔹 Gamma Camera (平面造影)</h4>
                     <p>最基本的核醫相機，拍攝<strong>平面影像</strong>（像拍 X 光）。</p>
                     <ul class="doc-list">
                         <li><strong>Collimator (準直儀):</strong> 像濾光柵欄，只允許垂直進入的射線通過，決定影像解析度。</li>
@@ -479,36 +569,36 @@ const EXAM_DATA = {
                         <li><strong>PMT (光電倍增管):</strong> 將微弱光訊號放大成電子訊號，經電腦重組為影像。</li>
                     </ul>
                     
-                    <h4 style="color: var(--primary-dark); margin: 1.5rem 0 1rem;">🔹 SPECT (單光子斷層掃描)</h4>
+                    <h4 style="color: var(--md-primary-hover); margin: 1.5rem 0 1rem;">🔹 SPECT (單光子斷層掃描)</h4>
                     <p>Gamma Camera 繞著病人轉一圈，拍攝多角度影像後重組成<strong>3D 立體影像</strong>，可以看到深度。</p>
-                    <p><em>比喻：平面照片 vs 3D 模型。</em></p>
+                    <p><em style="color:var(--md-text-secondary);">比喻：平面照片 vs 3D 模型。</em></p>
                     
-                    <h4 style="color: var(--primary-dark); margin: 1.5rem 0 1rem;">🔹 SPECT/CT (融合影像)</h4>
+                    <h4 style="color: var(--md-primary-hover); margin: 1.5rem 0 1rem;">🔹 SPECT/CT (融合影像)</h4>
                     <p>一台機器結合 SPECT + CT，<strong>同時</strong>拍攝功能影像與解剖影像，可以精確定位病灶在哪個器官、哪個位置。</p>
-                    <p><em>比喻：Google Maps 的衛星圖 + 街景的疊加。</em></p>
+                    <p><em style="color:var(--md-text-secondary);">比喻：Google Maps 的衛星圖 + 街景的疊加。</em></p>
                     
-                    <h4 style="color: var(--primary-dark); margin: 1.5rem 0 1rem;">🔹 PET/CT (正子斷層掃描)</h4>
+                    <h4 style="color: var(--md-primary-hover); margin: 1.5rem 0 1rem;">🔹 PET/CT (正子斷層掃描)</h4>
                     <p>使用特殊的<strong>正子同位素</strong> (如 F-18)，當正子遇到電子會產生<strong>兩道反向的 511 keV 光子</strong>，同時偵測兩側光子來定位，解析度比 SPECT 更高。</p>
                     <p>主要用於<strong>癌症分期與追蹤</strong>，因為腫瘤細胞代謝旺盛會大量攝取 FDG（類葡萄糖）。</p>
                 </div>`
             },
             {
-                title: "☢️ 輻射劑量對照表 (有效劑量)",
+                title: "<svg width='20' height='20' viewBox='0 0 100 100' style='vertical-align: middle; margin-right: 8px;'><circle cx='50' cy='50' r='40' fill='var(--md-warning-bg)' stroke='var(--md-warning)' stroke-width='6'/><path d='M 50 50 L 50 10 A 40 40 0 0 1 84.6 30 Z' fill='var(--md-warning)'/><path d='M 50 50 L 15.4 70 A 40 40 0 0 1 15.4 30 Z' fill='var(--md-warning)'/><path d='M 50 50 L 84.6 70 A 40 40 0 0 1 50 90 Z' fill='var(--md-warning)'/><circle cx='50' cy='50' r='10' fill='var(--md-warning-bg)' stroke='var(--md-warning)' stroke-width='4'/></svg> 輻射劑量對照表 (有效劑量)",
                 content: `
                 <p style="margin-bottom: 1rem;">資料來源：<strong>ICRP Publication 128</strong> (國際放射防護委員會) 與 <strong>美國放射學會 (ACR)</strong></p>
-                <table class='quick-dial-table'>
+                <table class='md-table'>
                     <thead>
                         <tr><th>檢查項目</th><th>有效劑量 (mSv)</th><th>相當於背景輻射</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td colspan="3" style="background: var(--primary-bg); font-weight: 800;">X-ray / CT</td></tr>
+                        <tr><td colspan="3" style="background: var(--md-surface-variant); font-weight: 700; text-align: center;">X-ray / CT</td></tr>
                         <tr><td>胸部 X 光</td><td>0.02</td><td>3 天</td></tr>
                         <tr><td>乳房攝影 (Mammography)</td><td>0.4</td><td>2 個月</td></tr>
                         <tr><td>胸部 CT</td><td>7</td><td>2.3 年</td></tr>
                         <tr><td>腹部 CT</td><td>10</td><td>3.3 年</td></tr>
                         <tr><td>全身 CT</td><td>15-20</td><td>5-6 年</td></tr>
                         
-                        <tr><td colspan="3" style="background: var(--primary-bg); font-weight: 800; padding-top: 1rem;">核醫檢查</td></tr>
+                        <tr><td colspan="3" style="background: var(--md-surface-variant); font-weight: 700; text-align: center;">核醫檢查</td></tr>
                         <tr><td>骨骼掃描 (Bone Scan)</td><td>4-6</td><td>1.5-2 年</td></tr>
                         <tr><td>心肌灌注 (MPI)</td><td>9-12</td><td>3-4 年</td></tr>
                         <tr><td>甲狀腺掃描 (Tc-99m)</td><td>1-2</td><td>4-8 個月</td></tr>
@@ -516,10 +606,10 @@ const EXAM_DATA = {
                         <tr><td>FDG PET/CT (全身)</td><td>14-20</td><td>5-7 年</td></tr>
                         <tr><td>腦部灌流 (Brain SPECT)</td><td>5-7</td><td>2 年</td></tr>
                         
-                        <tr><td colspan="3" style="background: #f0f9ff; padding-top: 1rem;"><strong>參考值：</strong>台灣天然背景輻射約 <strong>3 mSv/年</strong></td></tr>
+                        <tr><td colspan="3" style="background: var(--md-primary-container); color: var(--md-primary-hover); text-align:center;"><strong>參考值：</strong>台灣天然背景輻射約 <strong>3 mSv/年</strong></td></tr>
                     </tbody>
                 </table>
-                <p class="note" style="margin-top: 1rem; font-size: 0.95rem; color: var(--text-muted);">
+                <p class="note" style="margin-top: 1rem; font-size: 0.95rem; color: var(--md-text-secondary);">
                     💡 <strong>重點：</strong>單次核醫檢查的輻射劑量通常與 1-2 次 CT 相當，遠低於會造成確定性效應的劑量 (>100 mSv)。
                 </p>`
             }
@@ -535,7 +625,7 @@ const EXAM_DATA = {
         },
         adminRules: [
             {
-                title: "💬 完整話術參考",
+                title: "<svg width='20' height='20' viewBox='0 0 100 100' style='vertical-align: middle; margin-right: 8px;'><path d='M 10 50 C 10 20, 90 20, 90 50 C 90 80, 50 90, 30 90 L 10 100 L 20 75 C 10 65, 10 55, 10 50 Z' fill='var(--md-primary-container)' stroke='var(--md-primary)' stroke-width='6' stroke-linejoin='round'/><circle cx='35' cy='50' r='5' fill='var(--md-primary)'/><circle cx='50' cy='50' r='5' fill='var(--md-primary)'/><circle cx='65' cy='50' r='5' fill='var(--md-primary)'/></svg> 完整話術參考",
                 content: `
                 <div class="qa-simple">
                     <div class="qa-row">
@@ -1106,994 +1196,3 @@ const EXAM_DATA = {
     }
 };
 
-// State
-let currentState = {
-    view: 'home',
-    calendarDate: new Date() // Default to Today
-};
-
-// Search Logic with Keyword Associations
-const SEARCH_KEYWORDS = {
-    PET: ['cancer', 'tumor', '腫瘤', '癌', 'fdg', 'glucose', '葡萄糖', 'staging', '分期', 'oncology', '腫瘤科'],
-    POSLUMA: ['prostate', '攝護腺', 'psma', 'psa', '前列腺'],
-    MPI: ['heart', '心臟', 'cardiac', 'coronary', '冠狀動脈', 'cad', 'stress', '運動', 'thallium', 'sestamibi'],
-    MUGA: ['heart', '心臟', 'cardiac', 'ef', 'ejection', '射出', 'chemo', '化療', 'doxorubicin'],
-    Bone: ['skeleton', '骨頭', 'metastasis', '轉移', 'fracture', '骨折', 'mdp', 'osteomyelitis', '骨髓炎'],
-    Thyroid: ['甲狀腺', 'graves', 'hyperthyroid', '亢進', 'goiter', 'nodule', '結節'],
-    Parathyroid: ['副甲狀腺', 'pth', 'calcium', '鈣', 'adenoma', '腺瘤', 'mibi'],
-    I131: ['thyroid', '甲狀腺', 'cancer', '癌', 'ablation', '消融', 'treatment', '治療', 'iodine', '碘'],
-    Ra223: ['prostate', '攝護腺', 'bone', '骨', 'xofigo', 'alpha', 'crpc'],
-    DMSA: ['kidney', '腎', 'renal', 'pyelonephritis', '腎盂腎炎', 'scar', '結痂', 'pediatric', '小兒'],
-    DTPA: ['kidney', '腎', 'renal', 'gfr', 'obstruction', '阻塞', 'hydronephrosis', '水腎', 'lasix'],
-    MAG3: ['kidney', '腎', 'renal', 'tubular', '小管', 'erpf', 'pediatric', '小兒', 'obstruction'],
-    Gastric: ['stomach', '胃', 'emptying', '排空', 'gastroparesis', '胃輕癱', 'nausea', '噁心'],
-    DosageTable: ['dosage', '劑量', 'dose', '劑量表', 'snmmi', 'eanm', 'mci', 'mbq'],
-    DosageCalc: ['calculator', '計算', 'dosage', '劑量', 'weight', '體重', 'pediatric', '兒科'],
-    GIBleed: ['bleeding', '出血', 'gi', '腸胃', 'meckel', 'rbc'],
-    Biliary: ['gallbladder', '膽囊', 'cholecystitis', '膽囊炎', 'hida', 'biliary', '膽道'],
-    Liver: ['liver', '肝', 'spleen', '脾', 'cirrhosis', '肝硬化', 'colloid'],
-    Salivary: ['salivary', '唾液', 'sjogren', '乾燥症', 'parotid', '腮腺'],
-    Brain: ['brain', '腦', 'perfusion', '灌流', 'dementia', '失智', 'alzheimer', 'epilepsy', '癲癇'],
-    TRODAT: ['parkinson', '巴金森', 'dopamine', '多巴胺', 'tremor', '顫抖', 'dat'],
-    Lung: ['lung', '肺', 'pulmonary', 'pe', 'embolism', '栓塞', 'ventilation', 'perfusion'],
-    SLN: ['sentinel', '前哨', 'lymph', '淋巴', 'breast', '乳', 'melanoma', '黑色素'],
-    Venography: ['vein', '靜脈', 'dvt', 'thrombosis', '血栓'],
-    Lymphedema: ['lymph', '淋巴', 'edema', '水腫', 'swelling'],
-    MIBG: ['adrenal', '腎上腺', 'pheochromocytoma', '嗜鉻', 'neuroblastoma', '神經母'],
-    Ga67: ['infection', '感染', 'inflammation', '發炎', 'fever', '發燒', 'fuo'],
-    Scrotal: ['testis', '睪丸', 'torsion', '扭轉', 'epididymitis', '附睪炎', 'scrotum', '陰囊'],
-    Calendar: ['calendar', '行事曆', 'holiday', '假日', 'schedule', '排班'],
-    NMBasics: ['basic', '基礎', 'principle', '原理', 'what', '什麼', 'intro', '介紹'],
-    PatientQA: ['qa', '問答', 'question', '問題', 'patient', '病人', 'faq'],
-    RadiationSafety: ['radiation', '輻射', 'safety', '安全', 'protection', '防護', 'dose', '劑量'],
-    Radiopharmacy: ['drug', '藥物', 'radiopharmaceutical', 'isotope', '同位素', 'tc99m', 'tracer']
-};
-
-const searchInput = document.getElementById('exam-search');
-searchInput.addEventListener('input', (e) => {
-    const term = e.target.value.toLowerCase().trim();
-    const buttons = document.querySelectorAll('.nav-btn');
-    const navContainer = document.querySelector('.sidebar-nav-scroll');
-    const dropdowns = document.querySelectorAll('.sidebar-nav-scroll .sidebar-dropdown');
-
-    // If search is empty, restore all
-    if (!term) {
-        buttons.forEach(btn => btn.classList.remove('hidden'));
-        document.querySelectorAll('.dropdown-sub-label').forEach(l => l.style.display = '');
-        let noResultMsg = document.getElementById('no-result-msg');
-        if (noResultMsg) noResultMsg.remove();
-        return;
-    }
-
-    let visibleCount = 0;
-
-    // Track which dropdowns have matches
-    const dropdownHasMatch = new Set();
-
-    buttons.forEach(btn => {
-        const text = btn.textContent.toLowerCase();
-        const cat = btn.dataset.category;
-        if (!cat) return;
-        const catLower = cat.toLowerCase();
-        const keywords = SEARCH_KEYWORDS[cat] || [];
-
-        const matchText = text.includes(term);
-        const matchCat = catLower.includes(term);
-        const matchKeyword = keywords.some(kw => kw.includes(term) || term.includes(kw));
-
-        if (matchText || matchCat || matchKeyword) {
-            btn.classList.remove('hidden');
-            visibleCount++;
-            // Find parent dropdown and mark it
-            const parentDropdown = btn.closest('.sidebar-dropdown');
-            if (parentDropdown) {
-                dropdownHasMatch.add(parentDropdown);
-            }
-        } else {
-            btn.classList.add('hidden');
-        }
-    });
-
-    // Auto-expand dropdowns with matches, collapse others
-    dropdowns.forEach(dd => {
-        const toggle = dd.querySelector('.dropdown-toggle');
-        const content = dd.querySelector('.dropdown-content');
-        if (dropdownHasMatch.has(dd)) {
-            toggle?.classList.add('open');
-            content?.classList.add('open');
-        }
-    });
-
-    // Hide sub-labels that have no visible sibling buttons
-    document.querySelectorAll('.dropdown-sub-label').forEach(label => {
-        let next = label.nextElementSibling;
-        let hasVisible = false;
-        while (next && !next.classList.contains('dropdown-sub-label')) {
-            if (next.classList.contains('nav-btn') && !next.classList.contains('hidden')) {
-                hasVisible = true;
-                break;
-            }
-            next = next.nextElementSibling;
-        }
-        label.style.display = hasVisible ? '' : 'none';
-    });
-
-    // Handle "No Results" Message
-    let noResultMsg = document.getElementById('no-result-msg');
-    if (visibleCount === 0) {
-        if (!noResultMsg) {
-            noResultMsg = document.createElement('div');
-            noResultMsg.id = 'no-result-msg';
-            noResultMsg.innerHTML = `
-                <div style="text-align:center; padding: 2rem; color: var(--text-muted);">
-                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🐰❓</div>
-                    <p style="font-weight:700;">找不到這個檢查...</p>
-                    <p style="font-size:0.9rem;">試試別的關鍵字？</p>
-                </div>`;
-            navContainer.appendChild(noResultMsg);
-        }
-    } else {
-        if (noResultMsg) noResultMsg.remove();
-    }
-});
-
-// Navigation
-document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderView(btn.dataset.category);
-    });
-});
-
-// Render logic
-function renderView(viewName) {
-    const container = document.getElementById('content-display');
-    const data = EXAM_DATA[viewName];
-
-    // Clear and Fade
-    container.style.opacity = '0';
-    setTimeout(() => {
-        if (!data) {
-            container.innerHTML = `<div class="info-card"><h3>⚠️ 找不到資料</h3></div>`;
-        } else {
-            container.innerHTML = buildCardHTML(viewName, data);
-            // I131 listener            if (viewName === 'PET') attachPetListeners();
-            if (viewName === 'I131') attachI131Listeners();
-            if (viewName === 'Calendar') initCalendar();
-            if (viewName === 'DosageCalc') attachDosageCalcListeners();
-        }
-        container.style.opacity = '1';
-        container.style.transition = 'opacity 0.2s';
-    }, 100);
-}
-
-// Image Mapping (Specific > Category Fallback)
-// 🐱 Random Cat Images (Assets)
-const CAT_IMAGES = Array.from({ length: 40 }, (_, i) =>
-    `assets/cutecat/${(i + 1).toString().padStart(2, '0')}.png`
-);
-
-// Session Cache for Consistent Randomness
-const assignedCatImages = {};
-
-function getCatImage(key) {
-    if (!assignedCatImages[key]) {
-        const randomIndex = Math.floor(Math.random() * CAT_IMAGES.length);
-        assignedCatImages[key] = CAT_IMAGES[randomIndex];
-    }
-    return assignedCatImages[key];
-}
-
-function buildCardHTML(key, data) {
-    // Generate Image HTML
-    let imgHTML = '';
-    const imgPath = getCatImage(key);
-    if (imgPath) {
-        imgHTML = `<div style="text-align: center; margin-bottom: 2rem;">
-            <img src="${imgPath}" alt="${key} Illustration" 
-                 style="max-width: 250px; border-radius: 20px; background: transparent; filter: drop-shadow(0 8px 12px rgba(255,158,181,0.3)); transition: transform 0.3s;"
-                 onmouseover="this.style.transform='scale(1.05) rotate(2deg)'"
-                 onmouseout="this.style.transform='scale(1) rotate(0deg)'">
-        </div>`;
-    }
-
-    // Generate Time Steps
-    // Generate Time Steps (Standard or Dual Protocol)
-    let timeHTML = '';
-    if (data.timeArchitecture) {
-        if (data.timeArchitecture.mode === 'dual-protocol' && data.timeArchitecture.protocols) {
-            // New Dual Protocol Logic
-            timeHTML = data.timeArchitecture.protocols.map(p => `
-                <div class="protocol-row" style="margin-bottom: 2rem; background: rgba(255,255,255,0.4); padding: 1.5rem; border-radius: var(--radius-md); border-left: 5px solid var(--secondary-color);">
-                    <div style="margin-bottom: 1rem; border-bottom: 1px dashed var(--border-subtle); padding-bottom: 0.5rem;">
-                        <span style="font-weight: 800; color: var(--text-main); font-size: 1.1rem;">${p.title}</span>
-                        <span style="margin-left: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">${p.subtitle}</span>
-                    </div>
-                    <div class="timeline" style="margin-top: 0;">
-                        ${p.steps.map((s, i) => `
-                            <div class="time-block" style="min-width: 120px; padding: 1rem;">
-                                <strong>${s.label}</strong>
-                                <span>${s.value}</span>
-                            </div>
-                            ${i < p.steps.length - 1 ? '<div class="time-arrow">➜</div>' : ''}
-                        `).join('')}
-                    </div>
-                    ${p.note ? `<div style="margin-top: 0.8rem; font-size: 0.9rem; color: var(--primary-active); font-weight: 700;">💡 ${p.note}</div>` : ''}
-                </div>
-            `).join('');
-        } else if (data.timeArchitecture.steps) {
-            // Original Logic
-            timeHTML = data.timeArchitecture.steps.map((s, i) => `
-                <div class="time-block">
-                    <strong>${s.label}</strong>
-                    <span>${s.value}</span>
-                </div>
-                ${i < data.timeArchitecture.steps.length - 1 ? '<div class="time-arrow">➜</div>' : ''}
-            `).join('');
-        }
-    }
-
-    // Specific Content (PET / I131)
-    let extraHTML = '';
-    if (key === 'PET') {
-        extraHTML = getPetSpecificContent();
-    } else if (key === 'I131') {
-        extraHTML = getI131SpecificContent();
-    }
-
-    // Layout Logic: If no Patient Education, Admin Rules takes full width
-    const hasPatientEd = data.patientEducation && data.patientEducation.length > 0;
-    const hasMiniClass = data.miniClass && (data.miniClass.indications || data.miniClass.principle);
-    const hasAdminRules = data.adminRules && data.adminRules.length > 0;
-
-    // Dynamic Section Titles based on content type
-    const educationalCategories = ['NMBasics', 'PatientQA', 'RadiationSafety', 'Radiopharmacy'];
-    const isEducational = educationalCategories.includes(key);
-    const adminSectionTitle = isEducational ? '📖 深入學習' : '🩺 護理師行政';
-    const patientSectionTitle = isEducational ? '💬 常見問題' : '💊 病人衛教';
-
-    // Grid Style
-    const gridStyle = hasPatientEd
-        ? 'display:grid; grid-template-columns: 1fr 1fr; gap:3rem; margin-top:3rem;'
-        : 'margin-top:2rem;';
-
-    return `
-        <div class="info-card">
-            ${imgHTML}
-            <h2 class="card-title">${data.title}</h2>
-
-            ${hasMiniClass ? `
-            <div class="mini-class">
-                <h3>臨床小教室</h3>
-                ${data.miniClass.indications ? `<p><strong>適應症：</strong>${data.miniClass.indications}</p>` : ''}
-                ${data.miniClass.principle ? `<p><strong>原理：</strong>${data.miniClass.principle}</p>` : ''}
-            </div>` : ''}
-
-            ${data.timeArchitecture ? `
-                <div class="time-architecture">
-                    <div style="color:var(--primary-dark); font-weight:800; margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.05em;">Time & Flow</div>
-                    <div class="timeline">${timeHTML}</div>
-                    ${data.timeArchitecture.note ? `<div style="margin-top:1.5rem; color:var(--accent-red); font-weight:bold;">${data.timeArchitecture.note}</div>` : ''}
-                </div>
-            ` : ''}
-
-            ${data.gallery ? `
-                <div class="guide-gallery">
-                    ${data.gallery.map((img, i) => `
-                        <div class="guide-step-card">
-                            <img src="${img.src}" alt="${img.desc}" loading="lazy">
-                        </div>
-                    `).join('')}
-                </div>
-            ` : ''}
-
-            ${extraHTML}
-
-            ${hasAdminRules ? `
-            <div style="${gridStyle}">
-                <div>
-                    <h3 class="section-title">${adminSectionTitle}</h3>
-                    ${data.adminRules.map(r => `<div class="list-item"><strong>${r.title}：</strong>${r.content}</div>`).join('')}
-                </div>
-                ${hasPatientEd ? `
-                <div>
-                    <h3 class="section-title">${patientSectionTitle}</h3>
-                    ${data.patientEducation.map(e => `<div class="list-item"><strong>${e.title}：</strong>${e.content}</div>`).join('')}
-                </div>` : ''}
-            </div>
-            ` : ''}
-        </div>
-    `;
-}
-
-// PET Logic Helpers (Refactored: Unified Display)
-function getPetSpecificContent() {
-    return `
-        <div class="doctor-block-container" style="margin-top: 1rem; margin-bottom: 2rem;">
-            <div class='doctor-card' style="width: 100%; max-width: 600px;">
-                <div class='doctor-name'>📋 統一規範 (Standard Protocol)</div>
-                <div class='dr-rule-row'><span class='dr-label'>禁食 (Fasting)</span><span class='dr-value'>至少 6 小時</span></div>
-                <div class='dr-rule-row'><span class='dr-label'>血糖 > 200</span><span class='dr-value'>當下回報</span></div>
-            </div>
-        </div>
-    `;
-}
-
-// I-131 Smart Logic
-function getI131SpecificContent() {
-    return `
-        <div class="calculator-box">
-            <div class="calc-input-group">
-                <input type="date" id="i131-date" placeholder="選擇入院日...">
-                <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0.5rem; text-align:center;">↓ 點擊上方選擇入院日期 ↓</p>
-            </div>
-            
-            <div id="i131-result" class="result-box">
-                <span style="color:var(--text-muted); font-weight:500;">請選擇日期計算行程...</span>
-            </div>
-            
-            <div id="i131-wbs" style="display:none;"></div>
-        </div>
-    `;
-}
-
-function attachI131Listeners() {
-    const picker = document.getElementById('i131-date');
-    const resultBox = document.getElementById('i131-result');
-    const wbsBox = document.getElementById('i131-wbs');
-
-    if (!picker) return;
-
-    picker.addEventListener('change', (e) => {
-        const inputDate = e.target.value;
-        if (!inputDate) return;
-
-        const dateObj = new Date(inputDate);
-        const day = dateObj.getDay(); // 0-6
-
-        let output = '';
-        let isValid = false;
-        let outDateObj = new Date(dateObj);
-
-        // Logic: Tue(2) -> Fri(5) [4 days], Fri(5) -> Tue(2) [5 days]
-        if (day === 2) { // Tue
-            isValid = true;
-            outDateObj.setDate(dateObj.getDate() + 3); // Tue+3 = Fri
-            output = `✅ <strong>OK:</strong> 週二入院，預計 < strong > 週五出院</strong > (住院 4 天)`;
-        } else if (day === 5) { // Fri
-            isValid = true;
-            outDateObj.setDate(dateObj.getDate() + 4); // Fri+4 = Tue
-            output = `✅ <strong>OK:</strong> 週五入院，預計 < strong > 下週二出院</strong > (住院 5 天)`;
-        } else {
-            isValid = false;
-            output = `⛔ <strong>錯誤 (ERROR):</strong> 僅能排週二或週五入院！`;
-        }
-
-        // Render Result
-        resultBox.innerHTML = output;
-        resultBox.className = 'result-box ' + (isValid ? 'valid' : 'error');
-
-        // Render WBS Reminder
-        if (isValid) {
-            const wbsDate = new Date(outDateObj);
-            wbsDate.setDate(outDateObj.getDate() + 7);
-            const m = wbsDate.getMonth() + 1;
-            const d = wbsDate.getDate();
-            const wbsStr = `${m}/${d}`;
-
-            wbsBox.style.display = 'block';
-            wbsBox.innerHTML = `
-                <div class="wbs-reminder">
-                    🔔 <strong>自動排程提醒：</strong><br>
-                    請務必幫病人預約 <strong>${wbsStr} (出院後 1 週)</strong> 回來做 <strong>I-131 全身掃描 (WBS)</strong>
-                </div>
-            `;
-        } else {
-            wbsBox.style.display = 'none';
-        }
-    });
-}
-
-// Clock
-function updateClock() {
-    const now = new Date();
-    const days = ['日', '一', '二', '三', '四', '五', '六'];
-    const month = (now.getMonth() + 1).toString().padStart(2, '0');
-    const date = now.getDate().toString().padStart(2, '0');
-    const day = days[now.getDay()];
-    const hour = now.getHours().toString().padStart(2, '0');
-    const min = now.getMinutes().toString().padStart(2, '0');
-
-    document.getElementById('clock-display').textContent = `${month}/${date}(週${day}) ${hour}:${min}`;
-}
-setInterval(updateClock, 1000);
-updateClock();
-
-// 🌸 Random Heartwarming Greeting Logic
-function initRandomGreeting() {
-    const greetingEl = document.getElementById('smart-greeting');
-    if (!greetingEl) return;
-
-    const greetings = [
-        { icon: "🌿", text: "忙碌中也要記得深呼吸，您辛苦了！" },
-        { icon: "✨", text: "每一個細心的檢查，都是病人的安心。" },
-        { icon: "💪", text: "今天也是充滿希望的一天，加油！" },
-        { icon: "🩺", text: "您的專業與耐心，是病人最大的支持。" },
-        { icon: "💧", text: "別忘了喝杯水，照顧好自己喔！" },
-        { icon: "😊", text: "您溫暖的笑容，是醫院最美的風景。" },
-        { icon: "🔋", text: "休息一下，充飽電再出發！" },
-        { icon: "�", text: "遇事不慌，您是最棒的核醫夥伴！" },
-        { icon: "💖", text: "把每件小事做好，就是最偉大的成就。" },
-        { icon: "�", text: "保持微笑，好運自然來！" },
-        { icon: "�", text: "即使再忙，也要記得抬頭看看窗外的天空。" },
-        { icon: "🍊", text: "祝您今天工作順利，心情愉快！" }
-    ];
-
-    const randomIndex = Math.floor(Math.random() * greetings.length);
-    const selected = greetings[randomIndex];
-
-    greetingEl.innerHTML = `<span class="greeting-icon">${selected.icon}</span> ${selected.text}`;
-}
-
-// Initialize Greeting Once
-initRandomGreeting();
-
-// Q&A Toggle Function
-window.toggleQA = function (element) {
-    const answer = element.querySelector('.qa-answer');
-    if (answer) {
-        answer.classList.toggle('hidden');
-        element.classList.toggle('expanded');
-    }
-};
-
-// Theme & Utility Logic
-
-
-
-
-// Weather & Traffic — REMOVED per user request
-// --- Calendar Logic (Data & Functions) ---
-
-const SPECIAL_DAYS = [
-    { date: '2026-01-01', title: '開國紀念日', type: 'holiday', clinicStatus: 'closed', note: '門診停診，行政休假' },
-    { date: '2026-02-15', title: '小年夜', type: 'holiday', clinicStatus: 'normal', note: '適逢週日，於 2/20 補假' },
-    { date: '2026-02-16', title: '農曆除夕', type: 'holiday', clinicStatus: 'closed', note: '門診停診，行政休假' },
-    { date: '2026-02-17', title: '春節初一', type: 'holiday', clinicStatus: 'closed', note: '門診停診，行政休假' },
-    { date: '2026-02-18', title: '春節初二', type: 'holiday', clinicStatus: 'closed', note: '門診停診，行政休假' },
-    { date: '2026-02-19', title: '春節初三', type: 'holiday', clinicStatus: 'half', note: '上午開診，行政休假' },
-    { date: '2026-02-20', title: '小年夜補假', type: 'makeup', clinicStatus: 'full', note: '門診正常開診，行政休假 (初四)' },
-    { date: '2026-02-27', title: '和平紀念日補假', type: 'makeup', clinicStatus: 'full', note: '門診正常開診，行政休假' },
-    { date: '2026-02-28', title: '和平紀念日', type: 'holiday', clinicStatus: 'closed', note: '適逢週六，於 2/27 補假' },
-    { date: '2026-04-03', title: '兒童節補假', type: 'makeup', clinicStatus: 'full', note: '門診正常開診，行政休假' },
-    { date: '2026-04-04', title: '兒童節', type: 'holiday', clinicStatus: 'closed', note: '適逢週六，於 4/3 補假' },
-    { date: '2026-04-05', title: '清明節', type: 'holiday', clinicStatus: 'closed', note: '適逢週日，於 4/6 補假' },
-    { date: '2026-04-06', title: '清明節補假', type: 'makeup', clinicStatus: 'full', note: '門診正常開診，行政休假' },
-    { date: '2026-05-01', title: '勞動節', type: 'holiday', clinicStatus: 'closed', note: '門診停診，行政休假' },
-    { date: '2026-06-19', title: '端午節', type: 'holiday', clinicStatus: 'closed', note: '門診停診，行政休假' },
-    { date: '2026-09-25', title: '中秋節', type: 'holiday', clinicStatus: 'closed', note: '門診停診，行政休假' },
-    { date: '2026-09-28', title: '孔子誕辰', type: 'memorial', clinicStatus: 'normal', note: '紀念日' },
-    { date: '2026-10-09', title: '國慶日補假', type: 'makeup', clinicStatus: 'full', note: '門診正常開診，行政休假' },
-    { date: '2026-10-10', title: '國慶日', type: 'holiday', clinicStatus: 'closed', note: '適逢週六，於 10/9 補假' },
-    { date: '2026-10-25', title: '臺灣光復節', type: 'holiday', clinicStatus: 'closed', note: '適逢週日，於 10/26 補假' },
-    { date: '2026-10-26', title: '光復節補假', type: 'makeup', clinicStatus: 'full', note: '門診正常開診，行政休假' },
-    { date: '2026-12-25', title: '行憲紀念日', type: 'holiday', clinicStatus: 'full', note: '門診正常開診，行政休假' },
-];
-
-const SHIFT_CYCLES = [
-    '2025-12-21', '2026-01-18', '2026-02-15', '2026-03-15', '2026-04-12',
-    '2026-05-10', '2026-06-07', '2026-07-05', '2026-08-02', '2026-08-30',
-    '2026-09-27', '2026-10-25', '2026-11-22', '2026-12-20'
-];
-
-function initCalendar() {
-    const container = document.getElementById('calendar-app-container');
-    if (!container) return;
-
-    // Always reset to today when entering the view
-    currentState.calendarDate = new Date();
-
-    renderCalendarMonth();
-}
-
-window.changeMonth = function (delta) {
-    if (delta === 0) {
-        currentState.calendarDate = new Date(); // Go to today
-    } else {
-        const curr = currentState.calendarDate;
-        // Correct date mutability issue
-        currentState.calendarDate = new Date(curr.getFullYear(), curr.getMonth() + delta, 1);
-    }
-    renderCalendarMonth();
-}
-
-function renderCalendarMonth() {
-    const grid = document.getElementById('cal-grid');
-    const title = document.getElementById('cal-title');
-    if (!grid || !title) return;
-
-    const date = currentState.calendarDate;
-    const year = date.getFullYear();
-    const month = date.getMonth(); // 0-11
-
-    title.textContent = `${year} 年 ${month + 1} 月`;
-
-    const firstDay = new Date(year, month, 1);
-    const startDay = firstDay.getDay(); // 0(Sun) - 6(Sat)
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-    let html = `
-        <div class="cal-head weekend">日</div>
-        <div class="cal-head">一</div>
-        <div class="cal-head">二</div>
-        <div class="cal-head">三</div>
-        <div class="cal-head">四</div>
-        <div class="cal-head">五</div>
-        <div class="cal-head weekend">六</div>
-    `;
-
-    for (let i = 0; i < startDay; i++) {
-        html += `<div class="cal-cell empty"></div>`;
-    }
-
-    const today = new Date();
-    const todayStr = `${today.getFullYear()}-${(today.getMonth() + 1).toString().padStart(2, '0')}-${today.getDate().toString().padStart(2, '0')}`;
-
-    for (let d = 1; d <= daysInMonth; d++) {
-        const currentStr = `${year}-${(month + 1).toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}`;
-        const dayObj = new Date(year, month, d);
-        const dayOfWeek = dayObj.getDay();
-        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-        const isToday = (currentStr === todayStr);
-
-        const special = SPECIAL_DAYS.find(s => s.date === currentStr);
-
-        // Base classes
-        let classes = "cal-cell";
-        let statusBadge = "";
-
-        if (isWeekend) classes += " weekend";
-        if (isToday) classes += " today";
-
-        if (special) {
-            classes += " has-event";
-            // Map clinicStatus to CSS class
-            if (special.clinicStatus === 'closed') {
-                classes += " status-closed";
-                statusBadge = '<div class="status-badge">停診</div>';
-            } else if (special.clinicStatus === 'half') {
-                classes += " status-half";
-                statusBadge = '<div class="status-badge">半日</div>';
-            } else if (special.clinicStatus === 'full') {
-                classes += " status-full";
-                statusBadge = '<div class="status-badge">開診</div>';
-            }
-        }
-
-        let label = '';
-        if (special) {
-            label = `<div class="cal-label ${special.clinicStatus}">${special.title}</div>`;
-        }
-
-        // Safe JSON stringify for onclick
-        const dayDataJson = special ? JSON.stringify(special).replace(/"/g, '&quot;') : 'null';
-
-        html += `
-            <div class="${classes}" onclick="openCalModal('${currentStr}', ${dayDataJson})">
-                <div class="cal-date-row">
-                    <span class="cal-date-num">${d}</span>
-                    ${statusBadge}
-                </div>
-                ${label}
-            </div>
-        `;
-    }
-
-    grid.innerHTML = html;
-}
-
-// Modal Logic
-window.openCalModal = function (dateStr, specialData, isCycle) {
-    const modal = document.getElementById('cal-modal');
-    const title = document.getElementById('modal-date');
-    const body = document.getElementById('modal-body');
-
-    modal.classList.remove('hidden');
-    title.textContent = dateStr;
-
-    let content = '';
-
-    if (specialData) {
-        let statusText = '';
-        let statusClass = '';
-        if (specialData.clinicStatus === 'closed') { statusText = '停診 (Closed)'; statusClass = 'text-red-600 bg-red-50'; }
-        else if (specialData.clinicStatus === 'half') { statusText = '半日診 (Half)'; statusClass = 'text-yellow-600 bg-yellow-50'; }
-        else if (specialData.clinicStatus === 'full') { statusText = '正常開診 (Open)'; statusClass = 'text-green-600 bg-green-50'; }
-        else { statusText = '正常 (Normal)'; statusClass = 'text-gray-600 bg-gray-50'; }
-
-        content += `
-            <div class="modal-card">
-                <div class="modal-badge ${statusClass}">${statusText}</div>
-                <h4 class="modal-title">${specialData.title}</h4>
-                <p class="modal-note">${specialData.note}</p>
-            </div>
-        `;
-    }
-
-    if (isCycle) {
-        content += `
-            <div class="modal-card" style="background:#e0e7ff; border-left:4px solid #4338ca;">
-                <h4 style="color:#4338ca; font-weight:bold; margin-bottom:0.2rem;">🔄 四週變形工時週期</h4>
-                <p style="font-size:0.9rem; color:#3730a3;">此日為新一輪四週排班週期的開始日。</p>
-            </div>
-        `;
-    }
-
-    if (!specialData && !isCycle) {
-        content = `<div style="text-align:center; color:#94a3b8; padding:2rem;">今日無特殊事項</div>`;
-    }
-
-    body.innerHTML = content;
-};
-
-window.closeCalModal = function () {
-    document.getElementById('cal-modal').classList.add('hidden');
-};
-
-renderView('NMBasics');
-
-// Event Listener for Guide Button
-const guideBtn = document.getElementById('guide-btn');
-if (guideBtn) {
-    guideBtn.addEventListener('click', () => {
-        // Highlight logic (optional, but good for UX)
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        guideBtn.classList.add('active'); // Add active class to guide btn if we want styling
-
-        renderView('OperationGuide');
-    });
-}
-
-// Unified Dropdown Toggle System (all 3 categories)
-document.querySelectorAll('.dropdown-toggle').forEach(toggle => {
-    toggle.addEventListener('click', () => {
-        const dropdownId = toggle.dataset.dropdown;
-        const content = document.getElementById(`dropdown-${dropdownId}`);
-        if (content) {
-            toggle.classList.toggle('open');
-            content.classList.toggle('open');
-        }
-    });
-});
-
-// ===========================================
-// MOBILE MENU TOGGLE
-// ===========================================
-const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
-const sidebarOverlay = document.getElementById('sidebar-overlay');
-const sidebar = document.querySelector('.sidebar');
-
-function openMobileMenu() {
-    mobileMenuToggle?.classList.add('active');
-    sidebarOverlay?.classList.add('active');
-    sidebar?.classList.add('open');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeMobileMenu() {
-    mobileMenuToggle?.classList.remove('active');
-    sidebarOverlay?.classList.remove('active');
-    sidebar?.classList.remove('open');
-    document.body.style.overflow = '';
-}
-
-function toggleMobileMenu() {
-    if (sidebar?.classList.contains('open')) {
-        closeMobileMenu();
-    } else {
-        openMobileMenu();
-    }
-}
-
-// Toggle button click
-mobileMenuToggle?.addEventListener('click', toggleMobileMenu);
-
-// Close on overlay click
-sidebarOverlay?.addEventListener('click', closeMobileMenu);
-
-// Close on nav item click (mobile)
-document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        if (window.innerWidth <= 768) {
-            closeMobileMenu();
-        }
-    });
-});
-
-// Close on external link click
-document.querySelectorAll('.external-link-btn').forEach(link => {
-    link.addEventListener('click', () => {
-        if (window.innerWidth <= 768) {
-            closeMobileMenu();
-        }
-    });
-});
-
-// Handle window resize
-window.addEventListener('resize', () => {
-    if (window.innerWidth > 768) {
-        closeMobileMenu();
-    }
-});
-
-// Handle escape key
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && sidebar?.classList.contains('open')) {
-        closeMobileMenu();
-    }
-});
-
-// ===========================================
-// DOSAGE CALCULATOR LOGIC
-// ===========================================
-const DOSAGE_DB = {
-    brain_perfusion: {
-        name: '腦血流灌注 (Tc-99m HMPAO/ECD)', drug: 'Tc-99m HMPAO / ECD',
-        adultFixed: 20, adultRange: [20, 30], pedPerKg: 0.3, pedMin: 5, pedClass: 'B',
-        source: ['SNMMI', 'EANM'], note: '腦死判定不可低於 5 mCi',
-        formula: '成人: 固定 20 mCi (範圍 20-30)\n兒科: 0.3 mCi/kg (EANM Class B), Min 5 mCi'
-    },
-    trodat: {
-        name: '多巴胺受體 (Tc-99m Trodat-1)', drug: 'Tc-99m Trodat-1',
-        adultFixed: 22.5, adultRange: [20, 25], pedPerKg: 0.3, pedMin: null, pedClass: 'Off-label',
-        source: ['台灣'], note: '台灣特有，劑量高於 DaTscan',
-        formula: '成人: 20-25 mCi (固定)\n兒科: 0.3 mCi/kg (Off-label, 無標準指引)'
-    },
-    datscan: {
-        name: '多巴胺受體 (I-123 FP-CIT DaTscan)', drug: 'I-123 FP-CIT',
-        adultFixed: 4, adultRange: [3, 5], pedPerKg: null, pedMin: null, pedClass: 'C',
-        source: ['SNMMI', 'EANM'], note: '需甲狀腺阻斷 (Lugol\'s)',
-        formula: '成人: 3-5 mCi (固定)\n兒科: 極少執行, 依 Class C 計算'
-    },
-    cisternography: {
-        name: '腦脊髓液池 (In-111 DTPA)', drug: 'In-111 DTPA',
-        adultFixed: 0.5, adultRange: [0.5, 0.5], pedPerKg: null, pedMin: null, pedClass: 'C',
-        source: ['SNMMI'], note: '鞘內注射，絕對上限 0.5 mCi',
-        formula: '成人: 固定 0.5 mCi (絕對上限)\n兒科: 極罕見, Class C 推算'
-    },
-    mpi_rest: {
-        name: '心肌灌注 1-Day Rest (Tc-99m MIBI)', drug: 'Tc-99m Sestamibi',
-        adultFixed: 10, adultRange: [8, 12], pedPerKg: 0.2, pedMin: 2, pedClass: 'N/A',
-        source: ['SNMMI'], note: 'Rest 劑量 (低劑量), Stress 需 ≥3 倍',
-        formula: '成人: 8-12 mCi (Rest, 低劑量)\n兒科: 0.2 mCi/kg, Min 2 mCi (SNMMI)'
-    },
-    mpi_stress: {
-        name: '心肌灌注 1-Day Stress (Tc-99m MIBI)', drug: 'Tc-99m Sestamibi',
-        adultFixed: 30, adultRange: [24, 36], pedPerKg: null, pedMin: null, pedClass: 'N/A',
-        source: ['SNMMI'], note: 'Stress 劑量 (高劑量), 需 ≥3 倍 Rest',
-        formula: '成人: 24-36 mCi (Stress, 高劑量)\n兒科: 甚少執行 MPI'
-    },
-    mpi_2day: {
-        name: '心肌灌注 2-Day (Tc-99m MIBI)', drug: 'Tc-99m Sestamibi',
-        adultFixed: 25, adultRange: [20, 30], pedPerKg: null, pedMin: null, pedClass: 'N/A',
-        source: ['SNMMI'], note: '適用肥胖者 (BMI>35)',
-        formula: '成人: 20-30 mCi / 次 (2-Day)\n兒科: 甚少執行 MPI'
-    },
-    cardiac_pyp: {
-        name: '類澱粉沉積症 (Tc-99m PYP)', drug: 'Tc-99m Pyrophosphate',
-        adultFixed: 20, adultRange: [15, 20], pedPerKg: null, pedMin: null, pedClass: 'N/A',
-        source: ['SNMMI'], note: '3hr SPECT/CT 必要；<10 mCi 可能假陰性',
-        formula: '成人: 15-20 mCi (固定)\n兒科: 不適用'
-    },
-    muga: {
-        name: 'MUGA (Tc-99m RBC)', drug: 'Tc-99m Red Blood Cells',
-        adultFixed: 22.5, adultRange: [20, 25], pedPerKg: 0.25, pedMin: 3, pedClass: 'B',
-        source: ['SNMMI', 'EANM'], note: '體外標記率需 >95%',
-        formula: '成人: 20-25 mCi (範圍 20-30)\n兒科: 0.25 mCi/kg (EANM Class B), Min 3 mCi'
-    },
-    thyroid_tc: {
-        name: '甲狀腺掃描 (Tc-99m Pertechnetate)', drug: 'Tc-99m Pertechnetate',
-        adultFixed: 5, adultRange: [2, 10], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'B',
-        source: ['SNMMI', 'EANM'], note: '僅被捕捉不有機化',
-        formula: '成人: 5 mCi (範圍 2-10)\n兒科: 0.05 mCi/kg (EANM Class B), Min 0.5 mCi'
-    },
-    thyroid_i123: {
-        name: '甲狀腺掃描 (I-123 NaI)', drug: 'I-123 NaI',
-        adultFixed: 0.3, adultRange: [0.2, 0.4], pedPerKg: 0.01, pedMin: 0.03, pedClass: 'C',
-        source: ['EANM'], note: '最佳但昂貴，可同時評估攝取與有機化',
-        formula: '成人: 0.2-0.4 mCi\n兒科: 0.01 mCi/kg (EANM Class C), Min 0.03 mCi'
-    },
-    parathyroid: {
-        name: '副甲狀腺 (Tc-99m MIBI)', drug: 'Tc-99m Sestamibi',
-        adultFixed: 22.5, adultRange: [20, 25], pedPerKg: 0.2, pedMin: 2, pedClass: 'B',
-        source: ['SNMMI', 'EANM'], note: '雙相法為主流，副甲狀腺腺瘤體積微小需高劑量',
-        formula: '成人: 20-25 mCi (高劑量 MIBI)\n兒科: 0.2 mCi/kg (Class B), Min 2 mCi'
-    },
-    mibg_i123: {
-        name: 'MIBG 掃描 (I-123)', drug: 'I-123 MIBG',
-        adultFixed: 10, adultRange: [10, 10], pedPerKg: 0.14, pedMin: 1, pedClass: 'B',
-        source: ['SNMMI', 'EANM'], note: '緩慢注射 >5 分鐘',
-        formula: '成人: 10 mCi (固定)\n兒科: 0.14 mCi/kg (EANM Class B), Min 1 mCi, Max 10 mCi'
-    },
-    gastric: {
-        name: '胃排空 - 固體 (Tc-99m SC)', drug: 'Tc-99m Sulfur Colloid',
-        adultFixed: 0.75, adultRange: [0.5, 1], pedPerKg: null, pedMin: 0.25, pedClass: 'N/A',
-        source: ['SNMMI', 'EANM'], note: '標準 Tougas 餐',
-        formula: '成人: 0.5-1 mCi\n兒科: 固定 0.25 mCi (與體重無關)',
-        pedFixed: 0.25
-    },
-    salivary: {
-        name: '唾液腺掃描', drug: 'Tc-99m Pertechnetate',
-        adultFixed: 10, adultRange: [8, 12], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'N/A',
-        source: ['SNMMI'], note: '檸檬汁刺激觀察排泄',
-        formula: '成人: 10 mCi (範圍 8-12)\n兒科: 0.05 mCi/kg, Min 0.5 mCi'
-    },
-    liver_spleen: {
-        name: '肝脾 / Phytate', drug: 'Tc-99m SC / Phytate',
-        adultFixed: 5, adultRange: [3, 8], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'N/A',
-        source: ['SNMMI', '台灣'], note: 'Phytate 為台灣特有替代藥物',
-        formula: '成人: 5 mCi (Phytate 3-5 mCi)\n兒科: 0.05 mCi/kg, Min 0.5 mCi'
-    },
-    meckel: {
-        name: '梅克爾憩室', drug: 'Tc-99m Pertechnetate',
-        adultFixed: 12.5, adultRange: [10, 15], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'N/A',
-        source: ['SNMMI'], note: '預給 H2 Blocker 增加敏感度',
-        formula: '成人: 10-15 mCi\n兒科: 0.05 mCi/kg, Min 0.5 mCi'
-    },
-    liver_hemangioma: {
-        name: '肝血管瘤 (Tc-99m RBC)', drug: 'Tc-99m RBC',
-        adultFixed: 22.5, adultRange: [20, 25], pedPerKg: 0.25, pedMin: 3, pedClass: 'B',
-        source: ['SNMMI'], note: '需做 SPECT',
-        formula: '成人: 20-25 mCi\n兒科: 0.25 mCi/kg (Class B), Min 3 mCi'
-    },
-    dmsa: {
-        name: '腎皮質 DMSA', drug: 'Tc-99m DMSA',
-        adultFixed: 5, adultRange: [3, 5], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'A',
-        source: ['SNMMI', 'EANM'], note: '輻射劑量較高，皮質滯留率高',
-        formula: '成人: 5 mCi (範圍 3-5)\n兒科: 0.05 mCi/kg (EANM Class A), Min 0.5 mCi'
-    },
-    mag3: {
-        name: '腎功能 MAG3', drug: 'Tc-99m MAG3',
-        adultFixed: 6.5, adultRange: [5, 8], pedPerKg: 0.15, pedMin: 1, pedClass: 'A',
-        source: ['SNMMI', 'EANM'], note: '腎小管分泌，優於 DTPA',
-        formula: '成人: 5-8 mCi\n兒科: 0.15 mCi/kg (EANM Class A), Min 1 mCi'
-    },
-    dtpa_renal: {
-        name: '腎功能 DTPA', drug: 'Tc-99m DTPA',
-        adultFixed: 7.5, adultRange: [5, 10], pedPerKg: 0.2, pedMin: 1, pedClass: 'B',
-        source: ['SNMMI', 'EANM'], note: 'GFR 測量用',
-        formula: '成人: 5-10 mCi\n兒科: 0.2 mCi/kg (EANM Class B), Min 1 mCi'
-    },
-    cystography: {
-        name: '膀胱逆流 (直接)', drug: 'Tc-99m SC / Pertechnetate',
-        adultFixed: 1, adultRange: [1, 1], pedPerKg: null, pedMin: 1, pedClass: 'N/A',
-        source: ['SNMMI'], note: '經導尿管注入，與體重無關',
-        formula: '成人/兒科: 固定 1 mCi (與體重無關)',
-        pedFixed: 1
-    },
-    lung_perf: {
-        name: '肺灌注 (Tc-99m MAA)', drug: 'Tc-99m MAA',
-        adultFixed: 4, adultRange: [3, 5], pedPerKg: 0.05, pedMin: 0.5, pedClass: 'N/A',
-        source: ['SNMMI', 'EANM'], note: '嚴控粒子數：兒科 1-5 萬顆',
-        formula: '成人: 4 mCi (範圍 3-5)\n兒科: 0.05 mCi/kg, Min 0.5 mCi\n⚠️ 粒子數限制: 兒科/肺高壓 1-5 萬顆'
-    },
-    wbc_scan: {
-        name: '白血球掃描 (Tc-99m HMPAO WBC)', drug: 'Tc-99m HMPAO WBC',
-        adultFixed: 20, adultRange: [15, 25], pedPerKg: 0.3, pedMin: 3, pedClass: 'N/A',
-        source: ['SNMMI'], note: '腸道發炎/骨髓炎首選',
-        formula: '成人: 20 mCi (範圍 15-25)\n兒科: 0.3 mCi/kg, Min 3 mCi'
-    },
-    ga67: {
-        name: 'Ga-67 發炎掃描', drug: 'Ga-67 Citrate',
-        adultFixed: 5, adultRange: [4, 6], pedPerKg: 0.04, pedMin: 0.5, pedClass: 'N/A',
-        source: ['SNMMI'], note: '48/72hr 延遲造影',
-        formula: '成人: 5 mCi (範圍 4-6)\n兒科: 0.04 mCi/kg, Min 0.5 mCi'
-    }
-};
-
-function attachDosageCalcListeners() {
-    const select = document.getElementById('dosage-exam-select');
-    const weightInput = document.getElementById('dosage-weight');
-    const calcBtn = document.getElementById('dosage-calc-btn');
-    const resultBox = document.getElementById('dosage-calc-result');
-    const formulaBox = document.getElementById('dosage-formula-display');
-
-    if (!select || !calcBtn) return;
-
-    function calculate() {
-        const examKey = select.value;
-        const weight = parseFloat(weightInput.value);
-
-        if (!examKey) {
-            resultBox.innerHTML = '<span style="color:var(--accent-red);font-weight:600;">⚠️ 請先選擇檢查項目</span>';
-            formulaBox.style.display = 'none';
-            return;
-        }
-
-        const exam = DOSAGE_DB[examKey];
-        if (!exam) return;
-
-        // Source badges HTML
-        const sourceBadges = exam.source.map(s => {
-            if (s === 'SNMMI') return '<span class="guide-tag snmmi">SNMMI</span>';
-            if (s === 'EANM') return '<span class="guide-tag eanm">EANM</span>';
-            if (s === '台灣') return '<span class="guide-tag local">台灣</span>';
-            return `<span class="guide-tag">${s}</span>`;
-        }).join(' ');
-
-        // Adult dose
-        const adultStr = exam.adultRange[0] === exam.adultRange[1]
-            ? `<strong>${exam.adultRange[0]} mCi</strong>`
-            : `<strong>${exam.adultRange[0]}–${exam.adultRange[1]} mCi</strong> (建議 ${exam.adultFixed} mCi)`;
-
-        // Pediatric calc
-        let pedStr = '';
-        if (!weight || weight <= 0) {
-            pedStr = '<span style="color:var(--text-muted);">請輸入體重以計算兒科劑量</span>';
-        } else if (exam.pedFixed != null) {
-            // Fixed pediatric dose (不依體重)
-            pedStr = `<strong>${exam.pedFixed} mCi</strong> (固定劑量，與體重無關)`;
-        } else if (exam.pedPerKg != null) {
-            let rawDose = exam.pedPerKg * weight;
-            let finalDose = rawDose;
-            let clampNote = '';
-
-            // Clamp: min
-            if (exam.pedMin != null && finalDose < exam.pedMin) {
-                finalDose = exam.pedMin;
-                clampNote = ` → 調整至最低劑量 ${exam.pedMin} mCi`;
-            }
-            // Clamp: adult max
-            if (finalDose > exam.adultRange[1]) {
-                finalDose = exam.adultRange[1];
-                clampNote = ` → 以成人上限 ${exam.adultRange[1]} mCi 為上限`;
-            }
-
-            const classInfo = exam.pedClass !== 'N/A' && exam.pedClass !== 'Off-label'
-                ? ` (EANM Class ${exam.pedClass})`
-                : exam.pedClass === 'Off-label' ? ' (Off-label)' : '';
-
-            pedStr = `${exam.pedPerKg} mCi/kg × ${weight} kg = ${rawDose.toFixed(2)} mCi${clampNote}`;
-            pedStr += `<br><strong>建議劑量: ${finalDose.toFixed(2)} mCi</strong>${classInfo}`;
-        } else {
-            pedStr = '<span style="color:var(--text-muted);">此檢查不適用兒科 / 無標準兒科指引</span>';
-        }
-
-        resultBox.innerHTML = `
-            <div class="dosage-result-card">
-                <div class="dosage-result-header">
-                    <h4>${exam.name}</h4>
-                    <div class="dosage-result-source">指引依據: ${sourceBadges}</div>
-                </div>
-                <div class="dosage-result-grid">
-                    <div class="dosage-result-item adult">
-                        <div class="dosage-label">👤 成人劑量</div>
-                        <div class="dosage-value">${adultStr}</div>
-                    </div>
-                    <div class="dosage-result-item pediatric">
-                        <div class="dosage-label">👶 兒科劑量${weight ? ` (${weight} kg)` : ''}</div>
-                        <div class="dosage-value">${pedStr}</div>
-                    </div>
-                </div>
-                ${exam.note ? `<div class="dosage-result-note">💡 ${exam.note}</div>` : ''}
-            </div>
-        `;
-
-        // Show formula
-        formulaBox.style.display = 'block';
-        formulaBox.innerHTML = `
-            <div class="formula-card">
-                <div class="formula-title">📐 計算公式 & 依據</div>
-                <div class="formula-source">指引來源: ${sourceBadges}</div>
-                <pre class="formula-content">${exam.formula}</pre>
-                <div class="formula-note">
-                    ※ 兒科劑量計算規則: 結果 < 最低劑量 → 以最低劑量給予；結果 > 成人上限 → 以成人劑量為上限。
-                </div>
-            </div>
-        `;
-    }
-
-    calcBtn.addEventListener('click', calculate);
-    weightInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') calculate(); });
-}
